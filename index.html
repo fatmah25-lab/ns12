@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 نظام نَسمة — بوابة الضيافة الذكية</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Tajawal&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: linear-gradient(135deg, #c2e59c, #64b3f4);
+    margin:0; padding:0; color:#333;
+  }
+  header { text-align:center; padding:20px; }
+  h1 { margin:0; font-size:28px; }
+  .container { display:flex; flex-wrap:wrap; justify-content:center; padding:20px; }
+  .card {
+    background:white; border-radius:20px; box-shadow:0 4px 20px rgba(0,0,0,0.1);
+    margin:10px; padding:20px; width:250px; text-align:center;
+  }
+  .label { font-size:18px; color:#777; }
+  .value { font-size:40px; font-weight:bold; margin-top:10px; }
+  button {
+    background:#4CAF50; color:white; border:none; padding:10px 20px;
+    border-radius:10px; cursor:pointer; margin:5px; font-size:16px;
+  }
+  button:hover { background:#45a049; }
+  #map { width:90%; height:400px; margin:20px auto; border-radius:20px; }
+  footer { text-align:center; padding:20px; font-size:14px; color:#444; }
+</style>
+</head>
+
+<body>
+<header>
+  <h1>🌿 نظام نَسمة الذكي</h1>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div class="label">درجة الحرارة 🌡️</div>
+    <div class="value" id="temp">-- °C</div>
+  </div>
+  <div class="card">
+    <div class="label">نسبة الرطوبة 💧</div>
+    <div class="value" id="hum">-- %</div>
+  </div>
+  <div class="card">
+    <div class="label">جودة الهواء 🍃</div>
+    <div class="value" id="air">--</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h3>تحكم بالروائح</h3>
+    <button onclick="control('coffee')">☕ قهوة</button>
+    <button onclick="control('oud')">🪵 عود</button>
+    <button onclick="control('musk')">🌸 مسك</button>
+  </div>
+
+  <div class="card">
+    <h3>دليل السائح</h3>
+    <ul style="text-align:right; padding-right:10px;">
+      <li>زيارة ساحل صلالة</li>
+      <li>تجربة سوق الحصن</li>
+      <li>رحلات جبلية إلى جبل صلالة</li>
+      <li><a href="https://www.xe.com/currencyconverter/" target="_blank">تحويل العملات</a></li>
+    </ul>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<footer>تصميم وبرمجة 🌸 فريق أفاق السياحة</footer>
+
+<script>
+  const TOKEN = "Um5nF_tHLoSYOAbuElI_tEbE2TXGfDhe"; // Blynk Auth Token
+  const ESP_IP = "10.247.248.176"; // IP ESP32 إذا أردت التحكم المباشر على الشبكة المحلية
+
+  // ------------------ تحديث القراءات ------------------
+  async function fetchData() {
+    try {
+      const t = await fetch(`https://blynk.cloud/external/api/get?token=${TOKEN}&v1`);
+      const h = await fetch(`https://blynk.cloud/external/api/get?token=${TOKEN}&v2`);
+      const a = await fetch(`https://blynk.cloud/external/api/get?token=${TOKEN}&v3`);
+      document.getElementById("temp").innerText = (await t.text()) + " °C";
+      document.getElementById("hum").innerText = (await h.text()) + " %";
+      document.getElementById("air").innerText = await a.text();
+    } catch (err) {
+      console.log("⚠️ فشل الاتصال بـ Blynk Cloud");
+    }
+  }
+  setInterval(fetchData, 3000);
+  fetchData();
+
+  // ------------------ التحكم بالروائح ------------------
+  async function control(what) {
+    try {
+      await fetch(`http://${ESP_IP}/${what}?state=1`); // تشغيل الروائح
+      setTimeout(()=>fetch(`http://${ESP_IP}/${what}?state=0`), 2000); // إيقاف بعد ثانيتين
+      alert(`${what} تم تشغيل الروائح`);
+    } catch (err) {
+      alert("⚠️ فشل الاتصال بالـ ESP32");
+    }
+  }
+
+  // ------------------ Google Maps ------------------
+  function initMap() {
+    const location = { lat: 17.0200, lng: 54.0900 }; // محافظة ظفار - صلالة
+    const map = new google.maps.Map(document.getElementById("map"), {
+      zoom: 12,
+      center: location
+    });
+    const marker = new google.maps.Marker({ position: location, map: map, title:"نَسمة - واحة الذكاء العربي" });
+  }
+</script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap"></script>
+</body>
+</html>
